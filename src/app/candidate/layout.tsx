@@ -20,7 +20,8 @@ import {
   Briefcase
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { AuthProvider, useAuth } from "@/lib/context/auth-context";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -37,18 +38,17 @@ const navItems = [
   { name: "Settings", href: "/candidate/settings", icon: Settings },
 ];
 
-export default function CandidateLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+function CandidateLayoutInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const { user, logout, isAuthenticated } = useAuth();
 
-  // Close sidebar on mobile when route changes
-  useEffect(() => {
-    setIsSidebarOpen(false);
-  }, [pathname]);
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  const initials = `${user?.firstName?.[0] || ""}${user?.lastName?.[0] || ""}`.toUpperCase();
+  const displayName = `${user?.firstName || ""} ${user?.lastName || ""}`.trim();
 
   return (
     <div className={`${inter.className} text-slate-900 min-h-screen flex bg-slate-50/50`}>
@@ -73,7 +73,7 @@ export default function CandidateLayout({
         ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"}
       `}>
         <div className="h-full glass-nav border-r border-white/40 flex flex-col">
-          {/* Logo Section - Beautifully Branding */}
+          {/* Logo Section */}
           <div className="h-32 flex flex-col items-center justify-center border-b border-slate-200/50 bg-white/40 px-6">
             <motion.div
               initial={{ scale: 0.8, opacity: 0 }}
@@ -161,13 +161,13 @@ export default function CandidateLayout({
 
           {/* User Profile / Logout */}
           <div className="p-4 border-t border-slate-200/50">
-            <Link 
-              href="/candidate/login" 
-              className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-500 hover:bg-red-50 hover:text-red-600 transition-all text-sm group"
+            <button 
+              onClick={logout}
+              className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-500 hover:bg-red-50 hover:text-red-600 transition-all text-sm group w-full"
             >
               <LogOut size={20} className="transition-transform group-hover:-translate-x-1" />
               <span className="font-bold">Sign Out</span>
-            </Link>
+            </button>
           </div>
         </div>
       </aside>
@@ -202,11 +202,11 @@ export default function CandidateLayout({
             
             <div className="flex items-center gap-3 pl-2 sm:pl-6 border-l border-slate-200">
               <div className="text-right hidden sm:block">
-                <p className="text-sm font-black text-slate-900 leading-none">John Doe</p>
+                <p className="text-sm font-black text-slate-900 leading-none">{displayName || "User"}</p>
                 <p className="text-[10px] font-bold text-teal-600 mt-1 uppercase tracking-widest">Registered Nurse</p>
               </div>
               <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-teal-700 flex items-center justify-center text-white text-sm font-black shadow-lg shadow-teal-500/20 ring-2 ring-white hover:scale-105 transition-transform cursor-pointer">
-                JD
+                {initials || "U"}
               </div>
             </div>
           </div>
@@ -230,5 +230,13 @@ export default function CandidateLayout({
         </main>
       </div>
     </div>
+  );
+}
+
+export default function CandidateLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <AuthProvider>
+      <CandidateLayoutInner>{children}</CandidateLayoutInner>
+    </AuthProvider>
   );
 }

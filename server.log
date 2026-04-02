@@ -1,0 +1,41 @@
+
+> candidate-portal@0.1.0 dev
+> next dev
+
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of C:\Users\Admin\package-lock.json as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * C:\Users\Admin\Desktop\home_nursing_portal_C\candidate_portal\candidate_portal\package-lock.json
+
+▲ Next.js 16.1.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://169.254.13.152:3000
+- Environments: .env
+
+✓ Starting...
+✓ Ready in 1176ms
+prisma:query SELECT `home_nursing_portal`.`jobs`.`id`, `home_nursing_portal`.`jobs`.`companyId`, `home_nursing_portal`.`jobs`.`title`, `home_nursing_portal`.`jobs`.`location`, `home_nursing_portal`.`jobs`.`salaryMin`, `home_nursing_portal`.`jobs`.`salaryMax`, `home_nursing_portal`.`jobs`.`salaryUnit`, `home_nursing_portal`.`jobs`.`type`, `home_nursing_portal`.`jobs`.`category`, `home_nursing_portal`.`jobs`.`description`, `home_nursing_portal`.`jobs`.`requirements`, `home_nursing_portal`.`jobs`.`benefits`, `home_nursing_portal`.`jobs`.`postedAt`, `home_nursing_portal`.`jobs`.`expiresAt`, `home_nursing_portal`.`jobs`.`isActive`, `home_nursing_portal`.`jobs`.`logoUrl`, `home_nursing_portal`.`jobs`.`createdAt`, `home_nursing_portal`.`jobs`.`updatedAt` FROM `home_nursing_portal`.`jobs` WHERE 1=1 ORDER BY `home_nursing_portal`.`jobs`.`postedAt` DESC
+prisma:query SELECT `home_nursing_portal`.`companies`.`id`, `home_nursing_portal`.`companies`.`name`, `home_nursing_portal`.`companies`.`contactEmail`, `home_nursing_portal`.`companies`.`contactPhone`, `home_nursing_portal`.`companies`.`address`, `home_nursing_portal`.`companies`.`website`, `home_nursing_portal`.`companies`.`description`, `home_nursing_portal`.`companies`.`logoUrl`, `home_nursing_portal`.`companies`.`isActive`, `home_nursing_portal`.`companies`.`createdAt`, `home_nursing_portal`.`companies`.`updatedAt` FROM `home_nursing_portal`.`companies` WHERE `home_nursing_portal`.`companies`.`id` IN (?,?)
+ GET /api/jobs 200 in 1493ms (compile: 868ms, render: 625ms)
+○ Compiling / ...
+ GET / 307 in 3.9s (compile: 3.6s, render: 257ms)
+ GET /candidate/login 200 in 204ms (compile: 87ms, render: 117ms)
+ GET /candidate/login 200 in 71ms (compile: 9ms, render: 61ms)
+ GET /candidate/login 200 in 52ms (compile: 5ms, render: 46ms)
+ GET /candidate/login 200 in 57ms (compile: 5ms, render: 52ms)
+ GET /candidate/login 200 in 51ms (compile: 5ms, render: 46ms)
+ GET /candidate/login 200 in 43ms (compile: 5ms, render: 39ms)
+ GET / 307 in 107ms (compile: 5ms, render: 102ms)
+ GET /candidate/login 200 in 48ms (compile: 5ms, render: 44ms)
+ GET / 307 in 62ms (compile: 14ms, render: 48ms)
+ GET /candidate/login 200 in 40ms (compile: 4ms, render: 35ms)
+ GET / 307 in 23ms (compile: 1810µs, render: 21ms)
+prisma:query SELECT `home_nursing_portal`.`jobs`.`id`, `home_nursing_portal`.`jobs`.`companyId`, `home_nursing_portal`.`jobs`.`title`, `home_nursing_portal`.`jobs`.`location`, `home_nursing_portal`.`jobs`.`salaryMin`, `home_nursing_portal`.`jobs`.`salaryMax`, `home_nursing_portal`.`jobs`.`salaryUnit`, `home_nursing_portal`.`jobs`.`type`, `home_nursing_portal`.`jobs`.`category`, `home_nursing_portal`.`jobs`.`description`, `home_nursing_portal`.`jobs`.`requirements`, `home_nursing_portal`.`jobs`.`benefits`, `home_nursing_portal`.`jobs`.`postedAt`, `home_nursing_portal`.`jobs`.`expiresAt`, `home_nursing_portal`.`jobs`.`isActive`, `home_nursing_portal`.`jobs`.`logoUrl`, `home_nursing_portal`.`jobs`.`createdAt`, `home_nursing_portal`.`jobs`.`updatedAt` FROM `home_nursing_portal`.`jobs` WHERE 1=1 ORDER BY `home_nursing_portal`.`jobs`.`postedAt` DESC
+prisma:query SELECT `home_nursing_portal`.`companies`.`id`, `home_nursing_portal`.`companies`.`name`, `home_nursing_portal`.`companies`.`contactEmail`, `home_nursing_portal`.`companies`.`contactPhone`, `home_nursing_portal`.`companies`.`address`, `home_nursing_portal`.`companies`.`website`, `home_nursing_portal`.`companies`.`description`, `home_nursing_portal`.`companies`.`logoUrl`, `home_nursing_portal`.`companies`.`isActive`, `home_nursing_portal`.`companies`.`createdAt`, `home_nursing_portal`.`companies`.`updatedAt` FROM `home_nursing_portal`.`companies` WHERE `home_nursing_portal`.`companies`.`id` IN (?,?)
+ GET /api/jobs 200 in 15ms (compile: 3ms, render: 12ms)
+ GET / 307 in 55ms (compile: 3ms, render: 53ms)
+ GET / 307 in 54ms (compile: 3ms, render: 51ms)
+ GET /candidate/login 200 in 40ms (compile: 4ms, render: 36ms)
+ GET /candidate/login 200 in 61ms (compile: 12ms, render: 50ms)

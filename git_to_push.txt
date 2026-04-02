@@ -1,7 +1,7 @@
-echo "# home_nursing_candidate_portal" >> README.md
+echo "# 92clouds_cp" >> README.md
 git init
 git add README.md
 git commit -m "first commit"
 git branch -M main
-git remote add origin https://github.com/angell667/home_nursing_candidate_portal.git
+git remote add origin https://github.com/angell667/92clouds_cp.git
 git push -u origin main

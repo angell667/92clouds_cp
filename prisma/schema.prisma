@@ -1,0 +1,428 @@
+// Prisma Schema for Home Nursing Candidate Portal
+// Supports both MySQL and PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// USER & AUTHENTICATION
+// ============================================
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  firstName     String
+  lastName      String
+  phone         String?
+  avatarUrl     String?
+  role          Role      @default(CANDIDATE)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastLoginAt   DateTime?
+
+  profile       CandidateProfile?
+  applications  Application[]
+  documents     Document[]
+  compliance    ComplianceRecord[]
+  interviews    Interview[]
+  sentMessages  Message[]     @relation("SentMessages")
+  receivedMessages Message[]  @relation("ReceivedMessages")
+  alerts        JobAlert[]
+  savedJobs     SavedJob[]
+  notifications Notification[]
+  sessions      Session[]
+
+  @@map("users")
+}
+
+enum Role {
+  CANDIDATE
+  EMPLOYER
+  ADMIN
+}
+
+// ============================================
+// CANDIDATE PROFILE
+// ============================================
+
+model CandidateProfile {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  licenseType         LicenseType
+  licenseNumber       String
+  licenseExpiryDate   DateTime?
+  yearsOfExperience   Int      @default(0)
+  specializations     String   @default("[]") // JSON array of strings
+  preferredLocation   String?
+  employmentType      EmploymentType?
+  expectedSalaryMin   Float?
+  expectedSalaryMax   Float?
+  availability        Availability?
+  bio                 String?  @db.Text
+  profileCompleteness Int      @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("candidate_profiles")
+}
+
+enum LicenseType {
+  RN
+  LPN
+  CNA
+  NP
+  OTHER
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  PER_DIEM
+}
+
+enum Availability {
+  IMMEDIATE
+  TWO_WEEKS
+  ONE_MONTH
+  FLEXIBLE
+}
+
+// ============================================
+// COMPANY / EMPLOYER
+// ============================================
+
+model Company {
+  id            String    @id @default(cuid())
+  name          String
+  contactEmail  String
+  contactPhone  String?
+  address       String?
+  website       String?
+  description   String?   @db.Text
+  logoUrl       String?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  jobs          Job[]
+
+  @@map("companies")
+}
+
+// ============================================
+// JOBS
+// ============================================
+
+model Job {
+  id            String    @id @default(cuid())
+  companyId     String
+  title         String
+  location      String
+  salaryMin     Float
+  salaryMax     Float
+  salaryUnit    SalaryUnit @default(HOURLY)
+  type          JobType
+  category      String
+  description   String    @db.Text
+  requirements  String    @default("[]") // JSON array of strings
+  benefits      String    @default("[]") // JSON array of strings
+  postedAt      DateTime  @default(now())
+  expiresAt     DateTime?
+  isActive      Boolean   @default(true)
+  logoUrl       String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  company       Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  applications  Application[]
+  savedBy       SavedJob[]
+
+  @@map("jobs")
+}
+
+enum SalaryUnit {
+  HOURLY
+  ANNUAL
+  MONTHLY
+}
+
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  PER_DIEM
+}
+
+// ============================================
+// APPLICATIONS
+// ============================================
+
+model Application {
+  id            String        @id @default(cuid())
+  candidateId   String
+  jobId         String
+  status        ApplicationStatus @default(APPLIED)
+  appliedAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  coverLetter   String?       @db.Text
+  resumeUrl     String?
+  notes         String?       @db.Text
+
+  candidate     User          @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  job           Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  interviews    Interview[]
+
+  @@unique([candidateId, jobId])
+  @@map("applications")
+}
+
+enum ApplicationStatus {
+  APPLIED
+  UNDER_REVIEW
+  INTERVIEW_SCHEDULED
+  OFFERED
+  REJECTED
+  WITHDRAWN
+}
+
+// ============================================
+// DOCUMENTS
+// ============================================
+
+model Document {
+  id            String        @id @default(cuid())
+  candidateId   String
+  type          DocumentType
+  fileName      String
+  fileUrl       String
+  fileSize      Int
+  uploadedAt    DateTime      @default(now())
+  status        DocumentStatus @default(PENDING)
+  expiryDate    DateTime?
+  verifiedBy    String?
+  verifiedAt    DateTime?
+
+  candidate     User          @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@map("documents")
+}
+
+enum DocumentType {
+  RESUME
+  LICENSE
+  BACKGROUND_CHECK
+  CERTIFICATION
+  REFERENCE
+  OTHER
+}
+
+enum DocumentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  EXPIRING_SOON
+  EXPIRED
+}
+
+// ============================================
+// COMPLIANCE RECORDS
+// ============================================
+
+model ComplianceRecord {
+  id            String          @id @default(cuid())
+  candidateId   String
+  documentType  String
+  status        ComplianceStatus @default(PENDING)
+  submittedAt   DateTime        @default(now())
+  expiryDate    DateTime?
+  documentId    String?
+  category      ComplianceCategory
+
+  candidate     User            @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@map("compliance_records")
+}
+
+enum ComplianceStatus {
+  PENDING
+  VALID
+  CLEAR
+  EXPIRING_SOON
+  EXPIRED
+  COMPLETE
+}
+
+enum ComplianceCategory {
+  PROFESSIONAL
+  LEGAL
+  TRAINING
+  MEDICAL
+}
+
+// ============================================
+// INTERVIEWS
+// ============================================
+
+model Interview {
+  id            String        @id @default(cuid())
+  applicationId String
+  candidateId   String
+  companyId     String
+  scheduledAt   DateTime
+  type          InterviewType
+  status        InterviewStatus @default(SCHEDULED)
+  meetingUrl    String?
+  notes         String?       @db.Text
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  application   Application   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  candidate     User          @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@map("interviews")
+}
+
+enum InterviewType {
+  VIDEO_CALL
+  PHONE
+  IN_PERSON
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+// ============================================
+// MESSAGES
+// ============================================
+
+model Message {
+  id            String    @id @default(cuid())
+  senderId      String
+  receiverId    String
+  applicationId String?
+  subject       String
+  body          String    @db.Text
+  sentAt        DateTime  @default(now())
+  readAt        DateTime?
+  isRead        Boolean   @default(false)
+
+  sender        User      @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver      User      @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
+
+// ============================================
+// JOB ALERTS
+// ============================================
+
+model JobAlert {
+  id            String      @id @default(cuid())
+  candidateId   String
+  keyword       String
+  location      String?
+  frequency     AlertFrequency @default(DAILY)
+  status        AlertStatus    @default(ACTIVE)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  lastSentAt    DateTime?
+
+  candidate     User        @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@map("job_alerts")
+}
+
+enum AlertFrequency {
+  INSTANT
+  DAILY
+  WEEKLY
+}
+
+enum AlertStatus {
+  ACTIVE
+  PAUSED
+}
+
+// ============================================
+// SAVED JOBS
+// ============================================
+
+model SavedJob {
+  id            String    @id @default(cuid())
+  candidateId   String
+  jobId         String
+  savedAt       DateTime  @default(now())
+
+  candidate     User      @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  job           Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([candidateId, jobId])
+  @@map("saved_jobs")
+}
+
+// ============================================
+// NOTIFICATIONS
+// ============================================
+
+model Notification {
+  id            String             @id @default(cuid())
+  userId        String
+  type          NotificationType
+  title         String
+  body          String             @db.Text
+  isRead        Boolean            @default(false)
+  createdAt     DateTime           @default(now())
+  channel       NotificationChannel @default(IN_APP)
+
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+enum NotificationType {
+  APPLICATION_UPDATE
+  INTERVIEW
+  MESSAGE
+  JOB_MATCH
+  COMPLIANCE_EXPIRY
+  SYSTEM
+}
+
+enum NotificationChannel {
+  EMAIL
+  SMS
+  IN_APP
+}
+
+// ============================================
+// SESSIONS (Auth)
+// ============================================
+
+model Session {
+  id          String    @id @default(cuid())
+  userId      String
+  token       String    @unique
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}

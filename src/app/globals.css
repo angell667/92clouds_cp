@@ -1,4 +1,6 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
   --background: #fdfdfe;
@@ -7,21 +9,13 @@
   --brand-orange: #F59E0B;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-brand-teal: var(--brand-teal);
-  --color-brand-orange: var(--brand-orange);
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
-/* Refined Brand Mesh Gradient */
 .bg-mesh {
   position: fixed;
   top: 0;
@@ -30,22 +24,26 @@ body {
   height: 100vh;
   z-index: -1;
   background-color: #fdfdfe;
-  background-image: 
-    radial-gradient(at 0% 0%, hsla(174, 100%, 98%, 1) 0, transparent 50%), 
-    radial-gradient(at 100% 0%, hsla(38, 100%, 98%, 1) 0, transparent 50%), 
+  background-image:
+    radial-gradient(at 0% 0%, hsla(174, 100%, 98%, 1) 0, transparent 50%),
+    radial-gradient(at 100% 0%, hsla(38, 100%, 98%, 1) 0, transparent 50%),
     radial-gradient(at 50% 100%, hsla(190, 100%, 98%, 1) 0, transparent 50%);
   filter: blur(60px);
 }
 
 .glass-card {
-  @apply bg-white/70 backdrop-blur-2xl border border-white/50 shadow-[0_20px_50px_-20px_rgba(0,168,158,0.05)];
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 20px 50px -20px rgba(0, 168, 158, 0.05);
 }
 
 .glass-nav {
-  @apply bg-white/80 backdrop-blur-3xl border-white/40;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(32px);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
-/* Custom Scrollbar Utility */
 .custom-scrollbar::-webkit-scrollbar {
   width: 5px;
 }
@@ -63,7 +61,11 @@ body {
   background: rgba(0, 168, 158, 0.2);
 }
 
-/* Button & Link Animations */
 .hover-lift {
-  @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lg;
+  transition: all 300ms;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
 }
